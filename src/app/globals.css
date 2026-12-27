@@ -1,0 +1,456 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-display);
+  --font-pixel: var(--font-pixel-face);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  /* Nexora brand tokens */
+  --color-ink: var(--ink);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-volt: var(--volt);
+  --color-volt-soft: var(--volt-soft);
+  --color-sun: var(--sun);
+  --color-coral: var(--coral);
+  --color-mint: var(--mint);
+  --color-sky: var(--sky);
+  --color-paper: var(--paper);
+  --color-white: var(--drop);
+  --color-grape: var(--grape);
+  --color-drop: var(--drop);
+  --color-signal: var(--signal);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-pulse-soft: pulse-soft 2.4s ease-in-out infinite;
+  --animate-blink: blink 1.1s steps(2, jump-none) infinite;
+  --animate-wiggle: wiggle 0.5s ease-in-out;
+  --animate-bob: bob 2.6s ease-in-out infinite;
+
+  @keyframes blink {
+    0% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0.15;
+    }
+  }
+  @keyframes wiggle {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    25% {
+      transform: rotate(-4deg);
+    }
+    75% {
+      transform: rotate(4deg);
+    }
+  }
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0) rotate(-3deg);
+    }
+    50% {
+      transform: translateY(-8px) rotate(3deg);
+    }
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+  @keyframes pulse-soft {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.45;
+    }
+  }
+}
+
+/*
+ * Nexora theme: light. A soft lilac-white page with white cards, the brand's
+ * violet for actions, and bright fills taken from a gamepad's face buttons
+ * and from racing (red, chequered black and white). Cartoon-style dark
+ * outlines and hard shadows keep it playful.
+ *
+ * Text-safe colours (dark enough to read on the page):
+ *   volt violet, signal blue, success green, warning amber, destructive red
+ * Fill colours (used behind dark text, never as text):
+ *   volt-soft lilac, mint, sky, coral, sun
+ *
+ * Token names are kept from earlier themes: `ink` is the page background and
+ * `drop` is the near-black used for outlines, shadows and text on fills.
+ * The Tailwind colour `white` is remapped to that near-black, so translucent
+ * overlays such as `bg-white/5` or `border-white/10` become soft dark tints on
+ * the light page. Use `paper` for real white.
+ */
+:root {
+  --font-display: var(--font-fredoka);
+  --ink: oklch(0.975 0.012 300);
+  --surface: oklch(1 0 0);
+  --surface-2: oklch(0.955 0.02 300);
+  --line: oklch(0.2 0.05 295 / 14%);
+  --volt: oklch(0.5 0.25 297);
+  --volt-soft: oklch(0.88 0.08 300);
+  --signal: oklch(0.52 0.19 255);
+  --sky: oklch(0.84 0.1 240);
+  --coral: oklch(0.76 0.16 18);
+  --mint: oklch(0.86 0.14 160);
+  --sun: oklch(0.9 0.16 95);
+  --grape: oklch(0.43 0.22 297);
+  --drop: oklch(0.2 0.05 295);
+  --paper: oklch(1 0 0);
+  --success: oklch(0.5 0.14 158);
+  --warning: oklch(0.56 0.13 65);
+
+  --background: var(--ink);
+  --foreground: var(--drop);
+  --card: var(--surface);
+  --card-foreground: var(--drop);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--drop);
+  --primary: var(--volt);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--drop);
+  --muted: oklch(0.945 0.018 300);
+  --muted-foreground: oklch(0.45 0.035 295);
+  --accent: oklch(0.925 0.035 300);
+  --accent-foreground: var(--drop);
+  --destructive: oklch(0.55 0.21 25);
+  --border: var(--line);
+  --input: oklch(0.2 0.05 295 / 28%);
+  --ring: var(--volt);
+  --chart-1: var(--volt);
+  --chart-2: var(--signal);
+  --chart-3: var(--success);
+  --chart-4: var(--warning);
+  --chart-5: var(--destructive);
+  --radius: 1rem;
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: var(--drop);
+  --sidebar-primary: var(--volt);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.945 0.018 300);
+  --sidebar-accent-foreground: var(--drop);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--volt);
+}
+
+/*
+ * Candidate themes, switched with data-theme on <html> by the theme picker.
+ * Each one only re-points the tokens above (plus the heading font and corner
+ * radius), so every page follows. "arcade" is the :root default.
+ */
+[data-theme="pitlane"] {
+  /* Racing: warm white, racing red, asphalt black, flag yellow, sharp corners. */
+  --font-display: var(--font-barlow);
+  --ink: oklch(0.975 0.004 80);
+  --surface-2: oklch(0.945 0.006 80);
+  --line: oklch(0.19 0.01 260 / 16%);
+  --volt: oklch(0.53 0.22 27);
+  --volt-soft: oklch(0.9 0.06 25);
+  --signal: oklch(0.5 0.17 255);
+  --sky: oklch(0.87 0.035 250);
+  --coral: oklch(0.72 0.19 27);
+  --mint: oklch(0.87 0.15 150);
+  --sun: oklch(0.9 0.18 98);
+  --grape: oklch(0.22 0.01 260);
+  --drop: oklch(0.19 0.01 260);
+  --muted: oklch(0.94 0.005 80);
+  --muted-foreground: oklch(0.45 0.01 260);
+  --accent: oklch(0.92 0.02 30);
+  --input: oklch(0.19 0.01 260 / 30%);
+  --sidebar-accent: oklch(0.94 0.005 80);
+  --radius: 0.4rem;
+}
+[data-theme="console"] {
+  /* Console: cool white, cobalt blue, soft sky fills, cleaner corners. */
+  --font-display: var(--font-sora);
+  --ink: oklch(0.98 0.005 250);
+  --surface-2: oklch(0.95 0.012 250);
+  --line: oklch(0.2 0.03 262 / 14%);
+  --volt: oklch(0.47 0.22 264);
+  --volt-soft: oklch(0.9 0.05 260);
+  --signal: oklch(0.48 0.13 230);
+  --sky: oklch(0.86 0.09 235);
+  --coral: oklch(0.78 0.14 15);
+  --mint: oklch(0.88 0.12 165);
+  --sun: oklch(0.92 0.13 95);
+  --grape: oklch(0.27 0.09 264);
+  --drop: oklch(0.2 0.03 262);
+  --muted: oklch(0.95 0.008 250);
+  --muted-foreground: oklch(0.45 0.025 260);
+  --accent: oklch(0.93 0.025 255);
+  --input: oklch(0.2 0.03 262 / 28%);
+  --sidebar-accent: oklch(0.95 0.008 250);
+  --radius: 0.75rem;
+}
+[data-theme="turbo"] {
+  /* Turbo: warm cream, deep teal, orange and yellow fills, extra round. */
+  --font-display: var(--font-rubik);
+  --ink: oklch(0.975 0.016 85);
+  --surface-2: oklch(0.95 0.026 85);
+  --line: oklch(0.22 0.04 200 / 15%);
+  --volt: oklch(0.48 0.1 195);
+  --volt-soft: oklch(0.9 0.06 190);
+  --signal: oklch(0.5 0.17 255);
+  --sky: oklch(0.86 0.08 215);
+  --coral: oklch(0.76 0.17 45);
+  --mint: oklch(0.87 0.13 165);
+  --sun: oklch(0.9 0.16 90);
+  --grape: oklch(0.36 0.08 195);
+  --drop: oklch(0.22 0.04 200);
+  --muted: oklch(0.945 0.02 85);
+  --muted-foreground: oklch(0.45 0.03 200);
+  --accent: oklch(0.92 0.035 85);
+  --input: oklch(0.22 0.04 200 / 28%);
+  --sidebar-accent: oklch(0.945 0.02 85);
+  --radius: 1.2rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    color-scheme: light;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display), var(--font-geist-sans), sans-serif;
+    letter-spacing: 0;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--volt) 30%, transparent);
+    color: inherit;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="time"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+  }
+
+  /* Small wide-set label in the same spirit as the logo lettering. */
+  .eyebrow {
+    @apply inline-flex items-center gap-2.5 font-pixel text-[0.72rem] leading-relaxed font-bold tracking-[0.2em] text-volt uppercase;
+  }
+  .eyebrow::before {
+    content: "";
+    @apply size-2.5 shrink-0 rotate-45 border-2 border-coral bg-coral;
+  }
+  .pixel-label {
+    @apply font-pixel text-[0.68rem] leading-relaxed font-bold tracking-[0.18em] uppercase;
+  }
+
+  .display {
+    font-family: var(--font-display), sans-serif;
+    @apply font-bold tracking-normal text-balance;
+  }
+
+  /* Buttons used on the public site (the admin uses the shadcn Button). */
+  /* Chunky arcade buttons: they sit on a hard shadow and press down when clicked. */
+  .btn {
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-2xl border-2 border-drop px-6 font-heading text-[0.95rem] font-semibold whitespace-nowrap shadow-[0_4px_0_0_var(--drop)] transition-all duration-150 outline-none select-none hover:-translate-y-0.5 hover:shadow-[0_6px_0_0_var(--drop)] focus-visible:ring-3 focus-visible:ring-ring/60 active:translate-y-1 active:shadow-[0_0_0_0_var(--drop)] disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-volt text-paper hover:brightness-110;
+  }
+  .btn-ghost {
+    @apply bg-paper text-foreground hover:bg-surface-2;
+  }
+  /* A tilted label that looks stuck on. */
+  .sticker {
+    @apply inline-flex items-center gap-1.5 rounded-xl border-2 border-drop px-3 py-1.5 font-heading text-sm font-semibold text-drop shadow-[3px_3px_0_0_var(--drop)];
+  }
+  .btn-lg {
+    @apply h-13 px-8 text-base;
+  }
+
+  .panel {
+    @apply rounded-3xl border-2 border-drop/15 bg-surface shadow-[0_5px_0_0_oklch(0.2_0.05_295/12%)];
+  }
+  .panel-raised {
+    @apply rounded-3xl border-2 border-drop/15 bg-surface-2 shadow-[0_5px_0_0_oklch(0.2_0.05_295/12%)];
+  }
+
+  .field-input {
+    @apply h-11 w-full min-w-0 rounded-xl border-2 border-input bg-paper px-3 text-sm transition-colors outline-none placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive;
+  }
+  select.field-input {
+    @apply appearance-none bg-[length:1rem] bg-[right_0.75rem_center] bg-no-repeat pr-9;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a3f66' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+  select.field-input option {
+    background: white;
+    color: black;
+  }
+  textarea.field-input {
+    @apply h-auto min-h-24 py-2.5;
+  }
+
+  /* Polka dots behind the hero and section headers. */
+  .bg-grid {
+    background-image: radial-gradient(oklch(0.2 0.05 295 / 9%) 2px, transparent 2.5px);
+    background-size: 28px 28px;
+  }
+  /* Chequered-flag strip for racing details. */
+  .bg-chequer {
+    background-image:
+      linear-gradient(45deg, var(--drop) 25%, transparent 25%, transparent 75%, var(--drop) 75%),
+      linear-gradient(45deg, var(--drop) 25%, transparent 25%, transparent 75%, var(--drop) 75%);
+    background-color: var(--paper);
+    background-position: 0 0, 8px 8px;
+    background-size: 16px 16px;
+  }
+  .mask-fade-b {
+    mask-image: linear-gradient(to bottom, black 40%, transparent);
+  }
+  .mask-fade-x {
+    mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+  }
+  .noise::after {
+    content: "";
+    @apply pointer-events-none absolute inset-0 opacity-[0.035] mix-blend-overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * Marketing site only (hero stage, section dividers). Appended; nothing
+ * above this line was changed.
+ * ───────────────────────────────────────────────────────────────────────── */
+@layer components {
+  .hero-floor {
+    background-image:
+      linear-gradient(to right, oklch(0.58 0.25 300 / 60%) 2px, transparent 2px),
+      linear-gradient(to bottom, oklch(0.74 0.15 245 / 45%) 2px, transparent 2px);
+    background-size: 64px 64px;
+    animation: hero-floor-run 3.2s linear infinite;
+  }
+  .hero-scan {
+    animation: hero-scan 5.5s ease-in-out infinite;
+  }
+  .hero-ring {
+    animation: hero-ring 3.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    opacity: 0;
+  }
+  .section-y {
+    @apply py-20 sm:py-28;
+  }
+  .hairline {
+    @apply h-0 w-full border-t-4 border-dotted border-white/15;
+  }
+}
+
+@keyframes hero-floor-run {
+  to {
+    background-position: 0 64px;
+  }
+}
+@keyframes hero-scan {
+  0% {
+    top: -35%;
+  }
+  100% {
+    top: 110%;
+  }
+}
+@keyframes hero-ring {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.3);
+    opacity: 0;
+  }
+}

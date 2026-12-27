@@ -1,0 +1,590 @@
+// Nexora Gaming — relational schema.
+// See docs/DATABASE_SCHEMA.md for the reasoning behind each table.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────── Enums ─────────────────────────
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum StationType {
+  CONSOLE
+  PC
+  VR
+  SIMULATOR
+  OTHER
+}
+
+enum StationStatus {
+  AVAILABLE
+  MAINTENANCE
+  DISABLED
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CHECKED_IN
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum BookingSource {
+  ONLINE
+  WALK_IN
+  ADMIN
+}
+
+enum SessionEvent {
+  STARTED
+  EXTENDED
+  ENDED
+}
+
+enum PaymentMethod {
+  CASH
+  UPI
+  CARD
+  RAZORPAY
+  OTHER
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum CouponType {
+  PERCENT
+  FIXED
+}
+
+enum PricingKind {
+  PACKAGE
+  OFFER
+  MEMBERSHIP
+}
+
+enum MaintenanceStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+}
+
+enum MaintenanceSeverity {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum OtpPurpose {
+  LOGIN
+  BOOKING
+}
+
+enum ContactStatus {
+  NEW
+  HANDLED
+}
+
+// ───────────────────── Identity & access ─────────────────────
+
+model Role {
+  id          String           @id @default(cuid())
+  key         String           @unique // CUSTOMER | STAFF | ADMIN
+  name        String
+  description String?
+  users       User[]
+  permissions RolePermission[]
+  createdAt   DateTime         @default(now()) @db.Timestamptz(3)
+}
+
+model Permission {
+  id          String           @id @default(cuid())
+  key         String           @unique // e.g. "bookings.manage"
+  description String?
+  roles       RolePermission[]
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+}
+
+model User {
+  id              String     @id @default(cuid())
+  phone           String?    @unique // E.164-style, digits with country code
+  email           String?    @unique
+  passwordHash    String? // staff and admins only
+  status          UserStatus @default(ACTIVE)
+  roleId          String
+  role            Role       @relation(fields: [roleId], references: [id])
+  phoneVerifiedAt DateTime?  @db.Timestamptz(3)
+  lastLoginAt     DateTime?  @db.Timestamptz(3)
+  createdAt       DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime   @updatedAt @db.Timestamptz(3)
+
+  profile             UserProfile?
+  sessions            Session[]
+  bookings            Booking[]           @relation("BookingCustomer")
+  bookingsCreated     Booking[]           @relation("BookingCreator")
+  favourites          FavouriteGame[]
+  participants        BookingParticipant[]
+  checkIns            CheckIn[]
+  sessionLogs         SessionLog[]
+  paymentsRecorded    Payment[]
+  maintenanceReported MaintenanceRecord[]
+  auditLogs           AuditLog[]
+
+  @@index([roleId])
+}
+
+model UserProfile {
+  id          String    @id @default(cuid())
+  userId      String    @unique
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName    String
+  dateOfBirth DateTime? @db.Date
+  avatarUrl   String?
+  notes       String? // internal notes, staff only
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique // sha256 of the cookie token
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userAgent String?
+  expiresAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model OtpChallenge {
+  id         String     @id @default(cuid())
+  phone      String
+  codeHash   String
+  purpose    OtpPurpose
+  attempts   Int        @default(0)
+  expiresAt  DateTime   @db.Timestamptz(3)
+  consumedAt DateTime?  @db.Timestamptz(3)
+  createdAt  DateTime   @default(now()) @db.Timestamptz(3)
+
+  @@index([phone, purpose, createdAt])
+}
+
+// ───────────────────── Business configuration ─────────────────────
+
+// A single row today. Stations, settings and hours hang off a location so that
+// more branches can be added later without restructuring.
+model Location {
+  id         String   @id @default(cuid())
+  slug       String   @unique
+  name       String
+  addressLine String?
+  area       String?
+  city       String?
+  state      String?
+  postalCode String?
+  country    String   @default("India")
+  timezone   String   @default("Asia/Kolkata")
+  latitude   Float?
+  longitude  Float?
+  isPrimary  Boolean  @default(false)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  settings       BusinessSettings?
+  operatingHours OperatingHours[]
+  stations       GamingStation[]
+  bookings       Booking[]
+  pricingItems   PricingItem[]
+}
+
+model BusinessSettings {
+  id         String   @id @default(cuid())
+  locationId String   @unique
+  location   Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  businessName String  @default("Nexora Gaming")
+  tagline      String?
+  about        String?
+  heroHeadline String?
+  heroSubline  String?
+  announcement String?
+
+  phone         String?
+  whatsapp      String?
+  email         String?
+  instagramUrl  String?
+  googleMapsUrl String?
+
+  currency String @default("INR")
+
+  // Booking rules
+  onlineBookingEnabled Boolean @default(true)
+  slotIntervalMinutes  Int     @default(30)
+  minBookingMinutes    Int     @default(60)
+  maxBookingMinutes    Int     @default(240)
+  maxAdvanceDays       Int     @default(14)
+  leadTimeMinutes      Int     @default(0)
+  requireOtpForGuests  Boolean @default(true)
+  membershipsEnabled   Boolean @default(false)
+
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}
+
+model OperatingHours {
+  id         String   @id @default(cuid())
+  locationId String
+  location   Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  dayOfWeek  Int // 0 = Sunday … 6 = Saturday
+  isClosed   Boolean  @default(false)
+  opensAt    Int      @default(600) // minutes after local midnight
+  closesAt   Int      @default(1380) // may exceed 1440 when closing after midnight
+
+  @@unique([locationId, dayOfWeek])
+}
+
+model PricingItem {
+  id              String      @id @default(cuid())
+  locationId      String
+  location        Location    @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  kind            PricingKind
+  name            String
+  description     String?
+  price           Decimal?    @db.Decimal(10, 2)
+  durationMinutes Int?
+  badge           String?
+  isActive        Boolean     @default(true)
+  sortOrder       Int         @default(0)
+  createdAt       DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime    @updatedAt @db.Timestamptz(3)
+
+  @@index([locationId, kind, isActive])
+}
+
+model Testimonial {
+  id          String   @id @default(cuid())
+  authorName  String
+  quote       String
+  rating      Int?
+  source      String?
+  isPublished Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model ContactMessage {
+  id        String        @id @default(cuid())
+  name      String
+  phone     String
+  email     String?
+  message   String
+  status    ContactStatus @default(NEW)
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+}
+
+// ───────────────────── Stations & games ─────────────────────
+
+model GamingStation {
+  id               String        @id @default(cuid())
+  locationId       String
+  location         Location      @relation(fields: [locationId], references: [id])
+  name             String
+  slug             String        @unique
+  type             StationType   @default(CONSOLE)
+  description      String?
+  capacity         Int           @default(2) // maximum players
+  includedPlayers  Int           @default(1) // players covered by the hourly rate
+  hourlyRate       Decimal?      @db.Decimal(10, 2) // null until the owner sets it
+  extraPlayerRate  Decimal?      @db.Decimal(10, 2) // per extra player, per hour
+  status           StationStatus @default(AVAILABLE)
+  isBookableOnline Boolean       @default(true)
+  imageUrl         String?
+  sortOrder        Int           @default(0)
+  createdAt        DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime      @updatedAt @db.Timestamptz(3)
+
+  consoles    Console[]
+  games       StationGame[]
+  bookings    Booking[]
+  sessionLogs SessionLog[]
+  maintenance MaintenanceRecord[]
+
+  @@index([locationId, status])
+}
+
+model Console {
+  id           String        @id @default(cuid())
+  stationId    String
+  station      GamingStation @relation(fields: [stationId], references: [id], onDelete: Cascade)
+  platform     String // e.g. "PlayStation 5", "Gaming PC"
+  model        String?
+  serialNumber String?
+  controllers  Int           @default(2)
+  notes        String?
+  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
+
+  maintenance MaintenanceRecord[]
+
+  @@index([stationId])
+}
+
+model GameCategory {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  slug      String   @unique
+  sortOrder Int      @default(0)
+  games     Game[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model Game {
+  id            String        @id @default(cuid())
+  title         String
+  slug          String        @unique
+  description   String?
+  categoryId    String?
+  category      GameCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  platform      String?
+  minPlayers    Int           @default(1)
+  maxPlayers    Int           @default(1)
+  coverImageUrl String?
+  isFeatured    Boolean       @default(false)
+  isAvailable   Boolean       @default(true)
+  sortOrder     Int           @default(0)
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
+
+  stations   StationGame[]
+  favourites FavouriteGame[]
+  bookings   Booking[]
+
+  @@index([categoryId])
+  @@index([isAvailable, isFeatured])
+}
+
+model StationGame {
+  stationId String
+  gameId    String
+  station   GamingStation @relation(fields: [stationId], references: [id], onDelete: Cascade)
+  game      Game          @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@id([stationId, gameId])
+  @@index([gameId])
+}
+
+model FavouriteGame {
+  userId    String
+  gameId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game      Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@id([userId, gameId])
+  @@index([gameId])
+}
+
+// ───────────────────── Bookings & sessions ─────────────────────
+
+// A PostgreSQL exclusion constraint (added in the migration SQL, since Prisma
+// cannot express it) guarantees that two active bookings can never overlap on
+// the same station: see prisma/migrations/*/migration.sql.
+model Booking {
+  id         String        @id @default(cuid())
+  reference  String        @unique // human-friendly, e.g. NX-7K2M9Q
+  locationId String
+  location   Location      @relation(fields: [locationId], references: [id])
+  stationId  String
+  station    GamingStation @relation(fields: [stationId], references: [id])
+
+  userId        String?
+  user          User?   @relation("BookingCustomer", fields: [userId], references: [id], onDelete: SetNull)
+  customerName  String
+  customerPhone String
+  customerEmail String?
+  phoneVerified Boolean @default(false)
+
+  startAt         DateTime @db.Timestamptz(3)
+  endAt           DateTime @db.Timestamptz(3)
+  durationMinutes Int
+  players         Int      @default(1)
+
+  status BookingStatus @default(CONFIRMED)
+  source BookingSource @default(ONLINE)
+
+  gameId String?
+  game   Game?   @relation(fields: [gameId], references: [id], onDelete: SetNull)
+  notes  String?
+
+  // Price snapshot at the time of booking. Null when the owner has not set rates.
+  hourlyRate      Decimal? @db.Decimal(10, 2)
+  extraPlayerRate Decimal? @db.Decimal(10, 2)
+  subtotal        Decimal? @db.Decimal(10, 2)
+  discount        Decimal  @default(0) @db.Decimal(10, 2)
+  total           Decimal? @db.Decimal(10, 2)
+  couponId        String?
+  coupon          Coupon?  @relation(fields: [couponId], references: [id], onDelete: SetNull)
+
+  actualStartAt DateTime? @db.Timestamptz(3)
+  actualEndAt   DateTime? @db.Timestamptz(3)
+
+  cancelledAt             DateTime? @db.Timestamptz(3)
+  cancelReason            String?
+  cancellationRequestedAt DateTime? @db.Timestamptz(3)
+  cancellationRequestNote String?
+
+  createdById String?
+  createdBy   User?    @relation("BookingCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  participants BookingParticipant[]
+  sessionLogs  SessionLog[]
+  checkIn      CheckIn?
+  payments     Payment[]
+
+  @@index([stationId, startAt])
+  @@index([locationId, startAt])
+  @@index([status, startAt])
+  @@index([userId, startAt])
+  @@index([customerPhone])
+}
+
+model BookingParticipant {
+  id        String  @id @default(cuid())
+  bookingId String
+  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  name      String
+  phone     String?
+  userId    String?
+  user      User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([bookingId])
+}
+
+model CheckIn {
+  id            String   @id @default(cuid())
+  bookingId     String   @unique
+  booking       Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  checkedInAt   DateTime @default(now()) @db.Timestamptz(3)
+  checkedInById String?
+  checkedInBy   User?    @relation(fields: [checkedInById], references: [id], onDelete: SetNull)
+  note          String?
+}
+
+model SessionLog {
+  id         String        @id @default(cuid())
+  bookingId  String
+  booking    Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  stationId  String
+  station    GamingStation @relation(fields: [stationId], references: [id])
+  event      SessionEvent
+  minutes    Int? // minutes added, for EXTENDED
+  note       String?
+  actorId    String?
+  actor      User?         @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  occurredAt DateTime      @default(now()) @db.Timestamptz(3)
+
+  @@index([bookingId, occurredAt])
+  @@index([stationId, occurredAt])
+}
+
+// ───────────────────── Money ─────────────────────
+
+model Payment {
+  id                String        @id @default(cuid())
+  bookingId         String
+  booking           Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  amount            Decimal       @db.Decimal(10, 2)
+  currency          String        @default("INR")
+  method            PaymentMethod
+  status            PaymentStatus @default(PENDING)
+  providerOrderId   String?       @unique
+  providerPaymentId String?       @unique
+  note              String?
+  recordedById      String?
+  recordedBy        User?         @relation(fields: [recordedById], references: [id], onDelete: SetNull)
+  paidAt            DateTime?     @db.Timestamptz(3)
+  createdAt         DateTime      @default(now()) @db.Timestamptz(3)
+
+  @@index([bookingId])
+  @@index([status, paidAt])
+}
+
+model Coupon {
+  id          String     @id @default(cuid())
+  code        String     @unique
+  description String?
+  type        CouponType
+  value       Decimal    @db.Decimal(10, 2)
+  maxDiscount Decimal?   @db.Decimal(10, 2)
+  minAmount   Decimal?   @db.Decimal(10, 2)
+  startsAt    DateTime?  @db.Timestamptz(3)
+  endsAt      DateTime?  @db.Timestamptz(3)
+  usageLimit  Int?
+  usedCount   Int        @default(0)
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now()) @db.Timestamptz(3)
+  bookings    Booking[]
+}
+
+// ───────────────────── Operations ─────────────────────
+
+model MaintenanceRecord {
+  id             String              @id @default(cuid())
+  stationId      String
+  station        GamingStation       @relation(fields: [stationId], references: [id], onDelete: Cascade)
+  consoleId      String?
+  console        Console?            @relation(fields: [consoleId], references: [id], onDelete: SetNull)
+  title          String
+  description    String?
+  severity       MaintenanceSeverity @default(MEDIUM)
+  status         MaintenanceStatus   @default(OPEN)
+  reportedById   String?
+  reportedBy     User?               @relation(fields: [reportedById], references: [id], onDelete: SetNull)
+  reportedAt     DateTime            @default(now()) @db.Timestamptz(3)
+  resolvedAt     DateTime?           @db.Timestamptz(3)
+  resolutionNote String?
+
+  @@index([stationId, status])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action     String // e.g. "booking.cancel"
+  entityType String
+  entityId   String?
+  metadata   Json?
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([entityType, entityId])
+  @@index([actorId, createdAt])
+  @@index([createdAt])
+}
