@@ -431,6 +431,46 @@
   }
 }
 
+/*
+ * "Race Ticket" premium look: bone paper, carbon ink, one violet accent,
+ * hairlines instead of outlines. Scoped to .tk so it re-points the tokens for
+ * that page only, whatever colour theme is set on <html>.
+ */
+.tk {
+  --font-display: var(--font-barlow);
+  --ink: oklch(0.955 0.006 85);
+  --surface: oklch(0.985 0.004 85);
+  --surface-2: oklch(0.925 0.008 85);
+  --paper: oklch(0.992 0.003 85);
+  --drop: oklch(0.17 0.006 280);
+  --line: oklch(0.17 0.006 280 / 14%);
+  --volt: oklch(0.47 0.23 295);
+  --tk-hi: oklch(0.82 0.12 300);
+  --muted-foreground: oklch(0.47 0.01 280);
+  --foreground: var(--drop);
+  --background: var(--ink);
+  --border: var(--line);
+  --ring: var(--volt);
+  background: var(--ink);
+  color: var(--drop);
+}
+.tk-hi {
+  color: var(--tk-hi);
+}
+.tk-barcode {
+  background-image: repeating-linear-gradient(
+    90deg,
+    currentColor 0 2px,
+    transparent 2px 5px,
+    currentColor 5px 6px,
+    transparent 6px 10px,
+    currentColor 10px 13px,
+    transparent 13px 15px,
+    currentColor 15px 16px,
+    transparent 16px 19px
+  );
+}
+
 @keyframes hero-floor-run {
   to {
     background-position: 0 64px;

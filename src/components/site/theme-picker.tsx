@@ -1,11 +1,13 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Check, Palette, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { THEMES, THEME_STORAGE_KEY } from "@/lib/themes";
 
 export function ThemePicker() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState<string | null>(null);
 
@@ -25,6 +27,9 @@ export function ThemePicker() {
     }
     setCurrent(key);
   }
+
+  // The Race Ticket concept has its own fixed look, so the switcher does nothing there.
+  if (pathname.startsWith("/concepts/ticket")) return null;
 
   return (
     <div className="fixed right-3 bottom-24 z-[60] sm:bottom-3 print:hidden">

@@ -19,7 +19,7 @@ const CONCEPTS = [
   { href: "/concepts/app", name: "Pocket App", flow: "Behaves like a phone app: bottom tab bar with a raised Book button, Home, Games and Book screens.", feel: "App cards, thumb-sized controls." },
   { href: "/concepts/floor", name: "Floor Plan", flow: "A drawn top-down room. Tap a couch or the racing rig and its free times open beside it.", feel: "Illustrated, shows which spots still have times." },
   { href: "/concepts/wizard", name: "One Question", flow: "One big question per screen (what, day, how long, game), then the matching free times.", feel: "Friendly, giant buttons, progress bar." },
-  { href: "/concepts/ticket", name: "Race Ticket", flow: "You fill in a ticket; the tear-off stub fills up as you choose, then you claim it.", feel: "Racing yellow, chequered flag, stamped type." },
+  { href: "/concepts/ticket", name: "Race Ticket", flow: "You fill in a ticket; the tear-off stub fills up as you choose, then you claim it.", feel: "Premium: bone paper, carbon ink, one violet accent, condensed race type." },
 ];
 
 export default function ConceptsPage() {
