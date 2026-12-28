@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Fredoka, Geist, Geist_Mono, Orbitron, Rubik, Sora } from "next/font/google";
-import { ThemePicker } from "@/components/site/theme-picker";
 import { Toaster } from "@/components/ui/sonner";
 import { THEME_INIT_SCRIPT } from "@/lib/themes";
 import "./globals.css";
@@ -26,7 +25,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f6f3fd",
+  themeColor: "#f2f0ec",
   colorScheme: "light",
 };
 
@@ -43,7 +42,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-full flex-col">
         {children}
-        <ThemePicker />
         <Toaster theme="light" position="top-center" richColors />
       </body>
     </html>

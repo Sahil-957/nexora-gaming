@@ -39,6 +39,7 @@ type Props = {
   initialDate?: string | null;
   initialDuration?: number | null;
   initialSlot?: number | null;
+  initialPlayers?: number | null;
 };
 
 const STEPS = ["Station", "Date & time", "Your details"] as const;
@@ -54,7 +55,7 @@ export function BookingWizard(props: Props) {
   const [stationId, setStationId] = useState<string | null>(props.initialStationId);
   const [date, setDate] = useState(() => props.initialDate ?? dates.find((d) => !d.closed)?.date ?? dates[0].date);
   const [duration, setDuration] = useState(props.initialDuration ?? durations[0]);
-  const [players, setPlayers] = useState(1);
+  const [players, setPlayers] = useState(props.initialPlayers ?? 1);
   const [slot, setSlot] = useState<number | null>(props.initialSlot ?? null);
 
   // The last availability response, tagged with the request it answers.

@@ -95,6 +95,11 @@ async function WizardLoader({ searchParams }: Pick<PageProps<"/book">, "searchPa
       ? startParam
       : null;
 
+  // The group size chosen on the home page, kept within what the station seats.
+  const playersParam = Number(typeof query.players === "string" ? query.players : NaN);
+  const initialPlayers =
+    initialStation && Number.isInteger(playersParam) && playersParam >= 1 ? Math.min(playersParam, initialStation.capacity) : null;
+
   return (
     <BookingWizard
       stations={bookable}
@@ -108,6 +113,7 @@ async function WizardLoader({ searchParams }: Pick<PageProps<"/book">, "searchPa
       initialDate={initialDate}
       initialDuration={initialDuration}
       initialSlot={initialSlot}
+      initialPlayers={initialPlayers}
       initialGameId={games.some((g) => g.id === gameParam) ? gameParam! : null}
     />
   );

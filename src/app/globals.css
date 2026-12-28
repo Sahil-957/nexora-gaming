@@ -148,21 +148,21 @@
  * the light page. Use `paper` for real white.
  */
 :root {
-  --font-display: var(--font-fredoka);
-  --ink: oklch(0.975 0.012 300);
-  --surface: oklch(1 0 0);
-  --surface-2: oklch(0.955 0.02 300);
-  --line: oklch(0.2 0.05 295 / 14%);
-  --volt: oklch(0.5 0.25 297);
-  --volt-soft: oklch(0.88 0.08 300);
+  --font-display: var(--font-barlow);
+  --ink: oklch(0.955 0.006 85);
+  --surface: oklch(0.992 0.003 85);
+  --surface-2: oklch(0.925 0.008 85);
+  --line: oklch(0.17 0.006 280 / 14%);
+  --volt: oklch(0.47 0.23 295);
+  --volt-soft: oklch(0.9 0.05 300);
   --signal: oklch(0.52 0.19 255);
-  --sky: oklch(0.84 0.1 240);
-  --coral: oklch(0.76 0.16 18);
-  --mint: oklch(0.86 0.14 160);
-  --sun: oklch(0.9 0.16 95);
-  --grape: oklch(0.43 0.22 297);
-  --drop: oklch(0.2 0.05 295);
-  --paper: oklch(1 0 0);
+  --sky: oklch(0.9 0.04 250);
+  --coral: oklch(0.8 0.1 25);
+  --mint: oklch(0.9 0.07 160);
+  --sun: oklch(0.93 0.08 95);
+  --grape: oklch(0.3 0.12 295);
+  --drop: oklch(0.17 0.006 280);
+  --paper: oklch(0.992 0.003 85);
   --success: oklch(0.5 0.14 158);
   --warning: oklch(0.56 0.13 65);
 
@@ -176,28 +176,29 @@
   --primary-foreground: oklch(1 0 0);
   --secondary: var(--surface-2);
   --secondary-foreground: var(--drop);
-  --muted: oklch(0.945 0.018 300);
-  --muted-foreground: oklch(0.45 0.035 295);
-  --accent: oklch(0.925 0.035 300);
+  --muted: oklch(0.935 0.006 85);
+  --muted-foreground: oklch(0.47 0.01 280);
+  --accent: oklch(0.925 0.008 85);
   --accent-foreground: var(--drop);
   --destructive: oklch(0.55 0.21 25);
   --border: var(--line);
-  --input: oklch(0.2 0.05 295 / 28%);
+  --input: oklch(0.17 0.006 280 / 26%);
   --ring: var(--volt);
   --chart-1: var(--volt);
   --chart-2: var(--signal);
   --chart-3: var(--success);
   --chart-4: var(--warning);
   --chart-5: var(--destructive);
-  --radius: 1rem;
+  --radius: 0.5rem;
   --sidebar: oklch(1 0 0);
   --sidebar-foreground: var(--drop);
   --sidebar-primary: var(--volt);
   --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.945 0.018 300);
+  --sidebar-accent: oklch(0.935 0.006 85);
   --sidebar-accent-foreground: var(--drop);
   --sidebar-border: var(--line);
   --sidebar-ring: var(--volt);
+  --tk-hi: oklch(0.82 0.12 300);
 }
 
 /*
@@ -308,14 +309,14 @@
 
   /* Small wide-set label in the same spirit as the logo lettering. */
   .eyebrow {
-    @apply inline-flex items-center gap-2.5 font-pixel text-[0.72rem] leading-relaxed font-bold tracking-[0.2em] text-volt uppercase;
+    @apply inline-flex items-center gap-2.5 font-mono text-[0.7rem] leading-relaxed font-medium tracking-[0.22em] text-muted-foreground uppercase;
   }
   .eyebrow::before {
     content: "";
-    @apply size-2.5 shrink-0 rotate-45 border-2 border-coral bg-coral;
+    @apply size-1.5 shrink-0 rounded-full bg-volt;
   }
   .pixel-label {
-    @apply font-pixel text-[0.68rem] leading-relaxed font-bold tracking-[0.18em] uppercase;
+    @apply font-mono text-[0.68rem] leading-relaxed font-medium tracking-[0.2em] uppercase;
   }
 
   .display {
@@ -326,31 +327,31 @@
   /* Buttons used on the public site (the admin uses the shadcn Button). */
   /* Chunky arcade buttons: they sit on a hard shadow and press down when clicked. */
   .btn {
-    @apply inline-flex h-11 items-center justify-center gap-2 rounded-2xl border-2 border-drop px-6 font-heading text-[0.95rem] font-semibold whitespace-nowrap shadow-[0_4px_0_0_var(--drop)] transition-all duration-150 outline-none select-none hover:-translate-y-0.5 hover:shadow-[0_6px_0_0_var(--drop)] focus-visible:ring-3 focus-visible:ring-ring/60 active:translate-y-1 active:shadow-[0_0_0_0_var(--drop)] disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-md border border-drop px-6 text-sm font-semibold whitespace-nowrap transition-colors duration-150 outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/60 disabled:pointer-events-none disabled:opacity-50;
   }
   .btn-primary {
-    @apply bg-volt text-paper hover:brightness-110;
+    @apply bg-drop text-paper hover:border-volt hover:bg-volt;
   }
   .btn-ghost {
-    @apply bg-paper text-foreground hover:bg-surface-2;
+    @apply border-line bg-paper text-foreground hover:border-drop;
   }
   /* A tilted label that looks stuck on. */
   .sticker {
-    @apply inline-flex items-center gap-1.5 rounded-xl border-2 border-drop px-3 py-1.5 font-heading text-sm font-semibold text-drop shadow-[3px_3px_0_0_var(--drop)];
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1 text-xs font-medium text-drop;
   }
   .btn-lg {
     @apply h-13 px-8 text-base;
   }
 
   .panel {
-    @apply rounded-3xl border-2 border-drop/15 bg-surface shadow-[0_5px_0_0_oklch(0.2_0.05_295/12%)];
+    @apply rounded-xl border border-line bg-surface;
   }
   .panel-raised {
-    @apply rounded-3xl border-2 border-drop/15 bg-surface-2 shadow-[0_5px_0_0_oklch(0.2_0.05_295/12%)];
+    @apply rounded-xl border border-line bg-surface-2;
   }
 
   .field-input {
-    @apply h-11 w-full min-w-0 rounded-xl border-2 border-input bg-paper px-3 text-sm transition-colors outline-none placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive;
+    @apply h-11 w-full min-w-0 rounded-md border border-input bg-paper px-3 text-sm transition-colors outline-none placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive;
   }
   select.field-input {
     @apply appearance-none bg-[length:1rem] bg-[right_0.75rem_center] bg-no-repeat pr-9;
@@ -366,8 +367,8 @@
 
   /* Polka dots behind the hero and section headers. */
   .bg-grid {
-    background-image: radial-gradient(oklch(0.2 0.05 295 / 9%) 2px, transparent 2.5px);
-    background-size: 28px 28px;
+    background-image: linear-gradient(to right, oklch(0.17 0.006 280 / 5%) 1px, transparent 1px);
+    background-size: 80px 80px;
   }
   /* Chequered-flag strip for racing details. */
   .bg-chequer {

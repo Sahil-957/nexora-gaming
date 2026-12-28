@@ -200,24 +200,25 @@ async function main() {
   });
 
   const guest = await newPage(browser, "guest", true);
-  await step("home page: pick a game off the shelf, then a time in the hero, and land on the details step", async () => {
+  await step("home page: choose who plays, pick a case off the shelf, then a time, and land on the details step", async () => {
     const { context, page } = await newPage(browser, "hero");
     await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "WWE 2K26" }).click();
-    await page.getByText("Picked. Now choose your time").waitFor();
-    // The racing sim is its own tab with its own stations.
-    await page.getByRole("tab", { name: /Racing sim/ }).click();
-    await page.getByText("Racing Sim", { exact: true }).first().waitFor();
-    await page.getByRole("tab", { name: /Couch \+ PS5/ }).click();
-    const booker = page.locator("#book");
-    await booker.getByRole("button", { name: "PS5 Station 2" }).click();
-    await booker.getByRole("button", { name: "Tomorrow" }).click();
-    await booker.getByText(/Playing/).waitFor();
-    const times = booker.locator('[aria-labelledby="hero-times"] button');
+    // Who is playing: the squad option adds setups as the group grows.
+    await page.getByRole("radio", { name: /Squad/ }).click();
+    await page.getByRole("button", { name: "More players" }).click();
+    await page.getByText("Setups", { exact: true }).waitFor();
+    await page.getByRole("radio", { name: /Doubles/ }).click();
+    // Pick a case off the shelf: it turns over to show the back.
+    await page.getByRole("button", { name: /WWE 2K26: pick up the case/ }).click();
+    await page.getByRole("button", { name: "Play this game" }).click();
+    const when = page.locator("#when");
+    await when.getByRole("button", { name: "Tomorrow" }).click();
+    const times = when.locator('[aria-label="Start time"] button');
     await times.first().waitFor({ timeout: 15_000 });
     const label = (await times.last().innerText()).trim();
     await times.last().click();
-    await page.waitForURL(/\/book\?station=console-bay-2&date=\d{4}-\d{2}-\d{2}&duration=\d+&start=\d+&game=/, { timeout: 15_000 });
+    await when.getByRole("button", { name: "Continue to confirm" }).click();
+    await page.waitForURL(/\/book\?station=[a-z0-9-]+&date=\d{4}-\d{2}-\d{2}&duration=\d+&start=\d+&game=[^&]+&players=2/, { timeout: 15_000 });
     // Straight to "Your details", with the time and the game carried over.
     await page.getByRole("button", { name: "Confirm booking" }).waitFor({ timeout: 15_000 });
     expect((await page.locator("body").innerText()).includes(label), `chosen time ${label} is not shown in the summary`);

@@ -8,6 +8,8 @@ export type ConceptGame = {
   id: string;
   title: string;
   genre: string | null;
+  description: string | null;
+  platform: string | null;
   coverImageUrl: string | null;
   minPlayers: number;
   maxPlayers: number;
@@ -82,6 +84,8 @@ export async function getConceptData(): Promise<ConceptData> {
       id: g.id,
       title: g.title,
       genre: g.genre,
+      description: g.description,
+      platform: g.platform,
       coverImageUrl: g.coverImageUrl,
       minPlayers: g.minPlayers,
       maxPlayers: g.maxPlayers,
