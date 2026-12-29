@@ -15,6 +15,7 @@ export const TAGS = {
   games: "games",
   pricing: "pricing",
   content: "content",
+  tournaments: "tournaments",
 } as const;
 
 export type Site = Awaited<ReturnType<typeof getSite>>;
@@ -174,4 +175,42 @@ export async function getTestimonials() {
     orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
     select: { id: true, authorName: true, quote: true, rating: true, source: true },
   });
+}
+
+export type TournamentDto = Awaited<ReturnType<typeof getTournaments>>[number];
+
+/**
+ * Published tournaments, soonest first. Past ones are filtered out by the
+ * caller at request time, because "now" must not be frozen into the cache.
+ */
+export async function getTournaments() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAGS.tournaments, TAGS.games);
+
+  const rows = await db.tournament.findMany({
+    where: { isPublished: true },
+    orderBy: { startsAt: "asc" },
+    include: { game: { select: { title: true, coverImageUrl: true } } },
+  });
+  return rows.map((t) => ({
+    id: t.id,
+    title: t.title,
+    description: t.description,
+    startsAt: t.startsAt.toISOString(),
+    format: t.format,
+    entryFee: t.entryFee === null ? null : Number(t.entryFee),
+    prize: t.prize,
+    maxEntries: t.maxEntries,
+    registerInfo: t.registerInfo,
+    gameTitle: t.game?.title ?? null,
+    coverImageUrl: t.game?.coverImageUrl ?? null,
+  }));
+}
+
+/** Published tournaments that are still to come; one stays listed until three hours after it starts. Request time only. */
+export async function getUpcomingTournaments() {
+  const all = await getTournaments();
+  const cutoff = Date.now() - 3 * 60 * 60 * 1000;
+  return all.filter((t) => new Date(t.startsAt).getTime() >= cutoff);
 }

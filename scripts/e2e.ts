@@ -573,6 +573,36 @@ async function main() {
     expect((await guest.page.getByText("E2E Game").count()) === 0, "deleted game still listed");
   });
 
+  await step("a tournament shows on the home page only while the admin has one listed", async () => {
+    const page = admin.page;
+    const visitor = await newPage(browser, "tournament-visitor");
+    await visitor.page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+    expect((await visitor.page.locator("#tournaments").count()) === 0, "the Tournaments section shows with no tournament listed");
+    const title = `E2E Cup ${Date.now()}`;
+    const day = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
+    await page.goto(`${BASE}/admin/tournaments`);
+    await page.getByText("Add tournament").first().click();
+    await page.locator("#title-new").fill(title);
+    await page.locator("#date-new").fill(day);
+    await page.locator("#time-new").fill("18:00");
+    await page.locator("#fee-new").fill("99");
+    await page.locator("#register-new").fill("Ask at the counter");
+    await page.getByRole("button", { name: "Add tournament" }).click();
+    await page.getByText(title).first().waitFor({ timeout: 15_000 });
+    await visitor.page.reload({ waitUntil: "networkidle" });
+    const section = visitor.page.locator("#tournaments");
+    await section.getByText(title).waitFor({ timeout: 15_000 });
+    expect((await section.innerText()).includes("Ask at the counter"), "how-to-register text is missing");
+    await shot(visitor.page, "d-home-tournament");
+    // Deleting it takes the whole section away again.
+    await page.getByText(title).first().click();
+    await page.getByRole("button", { name: "Delete" }).first().click();
+    await page.getByText(title).first().waitFor({ state: "detached", timeout: 15_000 });
+    await visitor.page.reload({ waitUntil: "networkidle" });
+    expect((await visitor.page.locator("#tournaments").count()) === 0, "the Tournaments section is still shown after deleting the tournament");
+    await visitor.context.close();
+  });
+
   await step("closing a weekday in settings closes it for booking, and reopening restores it", async () => {
     const page = admin.page;
     const weekday = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kolkata", weekday: "short" }).format(new Date(Date.now() + 2 * 86_400_000));

@@ -6,6 +6,8 @@ import { io } from "next/cache";
 import { ArrowUpRight } from "lucide-react";
 import { getConceptData } from "@/components/home/data";
 import { PlayFlow, type SetupPhotos } from "@/components/home/play-flow";
+import { Tournaments } from "@/components/home/tournaments";
+import { getSite, getUpcomingTournaments } from "@/server/services/site";
 
 const STEPS = [
   ["Say who is playing", "Solo, doubles, the racing sim or a whole squad. We work out how many setups you need."],
@@ -18,6 +20,11 @@ export default function HomePage() {
     <div className="tk flex flex-1 flex-col">
       <Suspense fallback={<div className="mx-auto h-[42rem] w-full max-w-6xl px-5 sm:px-8" aria-hidden />}>
         <FlowLoader />
+      </Suspense>
+
+      {/* Only present while the admin has an upcoming, published tournament. */}
+      <Suspense fallback={null}>
+        <TournamentsLoader />
       </Suspense>
 
       <section className="border-t border-line">
@@ -74,4 +81,12 @@ async function FlowLoader() {
   // The bookable days depend on "today", so this renders per request.
   await io();
   return <PlayFlow {...(await getConceptData())} photos={setupPhotos()} />;
+}
+
+async function TournamentsLoader() {
+  // "Upcoming" depends on the current time, so this is decided per request.
+  await io();
+  const [site, upcoming] = await Promise.all([getSite(), getUpcomingTournaments()]);
+  if (upcoming.length === 0) return null;
+  return <Tournaments items={upcoming} currency={site.settings.currency} timezone={site.location.timezone} />;
 }

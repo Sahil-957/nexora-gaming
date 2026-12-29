@@ -383,6 +383,7 @@ model Game {
   stations   StationGame[]
   favourites FavouriteGame[]
   bookings   Booking[]
+  tournaments Tournament[]
 
   @@index([categoryId])
   @@index([isAvailable, isFeatured])
@@ -587,4 +588,24 @@ model AuditLog {
   @@index([entityType, entityId])
   @@index([actorId, createdAt])
   @@index([createdAt])
+}
+
+/// A tournament the venue hosts. Shown on the home page while it is published and still upcoming.
+model Tournament {
+  id           String   @id @default(cuid())
+  title        String
+  gameId       String?
+  game         Game?    @relation(fields: [gameId], references: [id], onDelete: SetNull)
+  description  String?
+  startsAt     DateTime @db.Timestamptz(3)
+  format       String?
+  entryFee     Decimal? @db.Decimal(10, 2)
+  prize        String?
+  maxEntries   Int?
+  registerInfo String?
+  isPublished  Boolean  @default(true)
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([isPublished, startsAt])
 }
