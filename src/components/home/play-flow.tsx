@@ -3,13 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArrowDown, ArrowRight, ArrowUpRight, Loader2, Minus, Plus } from "lucide-react";
-import type { ConceptData } from "@/components/concepts/data";
-import { firstOpen } from "@/components/concepts/free-times";
-import { bookHref } from "@/components/concepts/use-availability";
 import { formatMoney } from "@/lib/format";
 import { durationLabel } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { bookHref } from "./booking-link";
 import { CaseShelf } from "./case-shelf";
+import type { ConceptData } from "./data";
 import { PadStage } from "./setup-scene";
 import { useGroupAvailability } from "./use-group-availability";
 
@@ -39,6 +38,8 @@ function splitGroup(players: number, setups: number) {
   const base = Math.floor(players / setups);
   return Array.from({ length: setups }, (_, i) => base + (i < players % setups ? 1 : 0));
 }
+
+const firstOpen = (dates: { date: string; closed: boolean }[]) => dates.find((d) => !d.closed)?.date ?? dates[0].date;
 
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 

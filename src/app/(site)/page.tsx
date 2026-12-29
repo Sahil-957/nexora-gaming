@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { io } from "next/cache";
 import { ArrowUpRight } from "lucide-react";
-import { getConceptData } from "@/components/concepts/data";
+import { getConceptData } from "@/components/home/data";
 import { PlayFlow, type SetupPhotos } from "@/components/home/play-flow";
 
 const STEPS = [

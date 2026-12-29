@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { ConceptGame } from "@/components/concepts/data";
+import type { ConceptGame } from "./data";
 
 const CASE_RATIO = 0.79; // width / height of a game case
 
