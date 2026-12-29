@@ -24,7 +24,7 @@ function CaseFront({ game }: { game: ConceptGame }) {
           <img src={game.coverImageUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
         ) : (
           <div className="flex h-full items-end bg-[linear-gradient(160deg,var(--volt),oklch(0.2_0.02_280))] p-[8%]">
-            <span className="font-heading text-[1.5em] leading-none font-extrabold text-[#fff] uppercase italic">{game.title}</span>
+            <span className="font-heading text-[1.5em] leading-none font-black text-[#fff] uppercase">{game.title}</span>
           </div>
         )}
       </div>
@@ -88,7 +88,7 @@ export function CaseShelf({ games, chosenId, onChoose }: { games: ConceptGame[];
           const chosen = g.id === chosenId;
           return (
             // Each cell carries its own piece of shelf, so the ledge runs unbroken along every row.
-            <li key={g.id} className="relative px-3 pb-3 after:absolute after:inset-x-0 after:bottom-0 after:h-3 after:bg-drop after:shadow-[0_14px_18px_-8px_oklch(0.17_0.006_280/45%)] sm:px-5">
+            <li key={g.id} className="relative px-3 pb-3 after:absolute after:inset-x-0 after:bottom-0 after:h-2 after:bg-[linear-gradient(180deg,oklch(1_0_0/55%),oklch(1_0_0/12%))] after:shadow-[0_18px_30px_-6px_oklch(0.72_0.17_295/45%)] sm:px-5">
               <button
                 type="button"
                 aria-label={`${g.title}: pick up the case`}
@@ -123,7 +123,7 @@ export function CaseShelf({ games, chosenId, onChoose }: { games: ConceptGame[];
           <div
             aria-hidden
             onClick={putBack}
-            className={cn("absolute inset-0 bg-drop/70 backdrop-blur-sm transition-opacity duration-500", turned ? "opacity-100" : "opacity-0")}
+            className={cn("absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity duration-500", turned ? "opacity-100" : "opacity-0")}
           />
           <div
             style={{
@@ -149,7 +149,7 @@ export function CaseShelf({ games, chosenId, onChoose }: { games: ConceptGame[];
                     <X className="size-4" aria-hidden />
                   </button>
                 </div>
-                <h3 className="mt-3 font-heading text-4xl leading-[0.9] font-extrabold uppercase italic">{picked.game.title}</h3>
+                <h3 className="mt-3 font-heading text-4xl leading-[0.9] font-black uppercase">{picked.game.title}</h3>
                 <p className="mt-4 min-h-0 flex-1 overflow-y-auto text-sm leading-relaxed text-muted-foreground">
                   {picked.game.description ?? "Ask at the venue for details about this game."}
                 </p>

@@ -22,12 +22,12 @@ export default function HomePage() {
 
       <section className="border-t border-line">
         <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
-          <h2 className="font-heading text-5xl leading-[0.9] font-extrabold uppercase italic sm:text-7xl">How it works</h2>
+          <h2 className="font-heading text-5xl leading-[0.9] font-black uppercase sm:text-7xl">How it works</h2>
           <ol className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-3">
             {STEPS.map(([title, text], i) => (
               <li key={title} className="bg-paper p-8">
                 <p className="font-mono text-xs text-volt">0{i + 1}</p>
-                <p className="mt-6 font-heading text-3xl leading-none font-bold uppercase italic">{title}</p>
+                <p className="mt-6 font-heading text-3xl leading-none font-bold uppercase">{title}</p>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{text}</p>
               </li>
             ))}
@@ -43,6 +43,9 @@ export default function HomePage() {
               </Link>
             ))}
           </div>
+          <p className="mt-10 text-xs text-muted-foreground">
+            Controller photos: Chris Woodrich and Alex Cochrane, CC BY-SA 4.0, via Wikimedia Commons (backdrop removed). Cover art belongs to each game&apos;s publisher.
+          </p>
         </div>
       </section>
     </div>

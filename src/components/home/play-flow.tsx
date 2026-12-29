@@ -10,7 +10,7 @@ import { formatMoney } from "@/lib/format";
 import { durationLabel } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { CaseShelf } from "./case-shelf";
-import { SetupScene } from "./setup-scene";
+import { PadStage } from "./setup-scene";
 import { useGroupAvailability } from "./use-group-availability";
 
 type Mode = "solo" | "duo" | "racing" | "squad";
@@ -92,7 +92,7 @@ export function PlayFlow({ headline, area, setups, dates, durations, currency, g
   if (!setup) {
     return (
       <section className="mx-auto w-full max-w-6xl px-5 py-24 text-center sm:px-8">
-        <h1 className="font-heading text-6xl font-extrabold uppercase italic">{headline}</h1>
+        <h1 className="font-heading text-6xl font-black uppercase">{headline}</h1>
         <p className="mt-4 text-muted-foreground">Online booking opens soon. Walk in or contact the venue to reserve a session.</p>
       </section>
     );
@@ -100,82 +100,107 @@ export function PlayFlow({ headline, area, setups, dates, durations, currency, g
 
   return (
     <>
-      {/* 1 · who is playing */}
-      <section className="mx-auto grid w-full max-w-6xl gap-8 px-5 pt-10 sm:px-8 sm:pt-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-12">
-        <div className="flex flex-col">
-          <p className={label}>
-            <span className="text-volt">●</span> PS5 lounge · Racing simulator{area ? ` · ${area}` : ""}
-          </p>
-          <h1 className="mt-4 font-heading text-[clamp(3.2rem,8vw,6.5rem)] leading-[0.84] font-extrabold tracking-tight text-balance uppercase italic">{headline}</h1>
+      {/* 1 · who is playing: a game-style main menu over a real photo that follows the choice */}
+      <section className="relative isolate overflow-hidden border-b border-line">
+        {(["couch", "racing"] as const).map((kind) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={kind}
+            src={(kind === setup.kind && photos[mode]) || `/media/${kind}.jpg`}
+            alt=""
+            className={cn("absolute inset-0 -z-20 h-full w-full object-cover transition-[opacity,transform] duration-700", kind === setup.kind ? "scale-100 opacity-100" : "scale-105 opacity-0", kind === "racing" && "object-[50%_82%] brightness-125")}
+          />
+        ))}
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,var(--ink)_0%,color-mix(in_oklch,var(--ink)_88%,transparent)_38%,color-mix(in_oklch,var(--ink)_35%,transparent)_100%)]" />
+        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-[linear-gradient(0deg,var(--ink),transparent)]" />
 
-          <p className="mt-8 mb-3 text-sm font-semibold">
-            <span className="mr-3 font-mono text-xs text-volt">01</span>Who is playing?
-          </p>
-          <div role="radiogroup" aria-label="Who is playing" className="grid grid-cols-2 gap-2">
-            {options.map((o) => {
-              const active = o.key === mode;
-              return (
-                <button
-                  key={o.key}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  disabled={!o.ok}
-                  onClick={() => setMode(o.key)}
-                  className={cn(
-                    "grid gap-1 rounded-lg border p-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-35",
-                    focus,
-                    active ? "border-drop bg-drop text-paper" : "border-line bg-paper hover:border-drop",
-                  )}
-                >
-                  <span className="font-heading text-3xl leading-none font-extrabold uppercase italic">{o.title}</span>
-                  <span className={cn("text-xs leading-snug", active ? "text-paper/70" : "text-muted-foreground")}>{o.sub}</span>
-                </button>
-              );
-            })}
+        <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 pt-10 pb-8 sm:px-8 sm:pt-14 lg:min-h-[44rem] lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-12">
+          <div className="flex flex-col">
+            <p className={label}>
+              <span className="text-volt">●</span> PS5 lounge · Racing simulator{area ? ` · ${area}` : ""}
+            </p>
+            <h1 className="mt-3 font-heading text-[clamp(2.4rem,5vw,3.8rem)] leading-[0.95] font-black text-balance">{headline}</h1>
+
+            <p className="mt-8 mb-3 font-mono text-[0.68rem] tracking-[0.22em] text-volt uppercase">Select mode</p>
+            <div role="radiogroup" aria-label="Who is playing" className="grid gap-1.5">
+              {options.map((o, i) => {
+                const active = o.key === mode;
+                return (
+                  <button
+                    key={o.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    disabled={!o.ok}
+                    onClick={() => setMode(o.key)}
+                    className={cn("group relative isolate flex items-center gap-4 py-3 pr-5 pl-6 text-left transition-[padding] duration-200 disabled:cursor-not-allowed disabled:opacity-35", focus, active && "pl-9")}
+                  >
+                    {/* the slanted plate behind each menu row */}
+                    <span aria-hidden className={cn("absolute inset-0 -z-10 -skew-x-12 border-l-4 transition-colors duration-200", active ? "border-volt bg-drop" : "border-transparent bg-black/45 backdrop-blur group-hover:border-drop/60 group-hover:bg-black/65")} />
+                    <span className={cn("font-mono text-xs tabular-nums", active ? "text-paper/60" : "text-muted-foreground")}>0{i + 1}</span>
+                    <span className="grid">
+                      <span className={cn("font-heading text-2xl leading-tight font-black tracking-wide uppercase", active ? "text-paper" : "text-drop")}>{o.title}</span>
+                      <span className={cn("text-xs", active ? "text-paper/70" : "text-muted-foreground")}>{o.sub}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {mode === "squad" && (
+              <div className="mt-3 flex items-center justify-between gap-4 border border-line bg-black/50 p-3 pl-4 backdrop-blur">
+                <p className="text-sm">
+                  <span className="font-semibold">How many of you?</span> <span className="text-muted-foreground">Up to {seats} share one setup.</span>
+                </p>
+                <div className="flex items-center gap-1">
+                  <button type="button" aria-label="Fewer players" disabled={squad <= 3} onClick={() => setSquad(squad - 1)} className={cn("grid size-9 place-items-center border border-line hover:border-drop disabled:opacity-35", focus)}>
+                    <Minus className="size-4" aria-hidden />
+                  </button>
+                  <span aria-live="polite" className="w-10 text-center font-heading text-3xl leading-none font-black tabular-nums">{squad}</span>
+                  <button type="button" aria-label="More players" disabled={squad >= couchMax} onClick={() => setSquad(squad + 1)} className={cn("grid size-9 place-items-center border border-line hover:border-drop disabled:opacity-35", focus)}>
+                    <Plus className="size-4" aria-hidden />
+                  </button>
+                </div>
+              </div>
+            )}
+            {mode === "racing" && racingMax > 1 && (
+              <div className="mt-3 flex gap-2" role="group" aria-label="Drivers">
+                <button type="button" aria-pressed={drivers === 1} onClick={() => setDrivers(1)} className={chip(drivers === 1)}>Solo driver</button>
+                <button type="button" aria-pressed={drivers === 2} onClick={() => setDrivers(2)} className={chip(drivers === 2)}>Duo, taking turns</button>
+              </div>
+            )}
           </div>
 
-          {mode === "squad" && (
-            <div className="mt-3 flex items-center justify-between gap-4 rounded-lg border border-line bg-paper p-3 pl-4">
-              <p className="text-sm">
-                <span className="font-semibold">How many of you?</span>{" "}
-                <span className="text-muted-foreground">Up to {seats} share one setup.</span>
-              </p>
-              <div className="flex items-center gap-1">
-                <button type="button" aria-label="Fewer players" disabled={squad <= 3} onClick={() => setSquad(squad - 1)} className={cn("grid size-9 place-items-center rounded-md border border-line disabled:opacity-35", focus)}>
-                  <Minus className="size-4" aria-hidden />
+          {/* the stage: real controllers, one per player */}
+          <div className="flex min-h-[14rem] flex-col justify-end gap-8">
+            {setup.kind === "couch" ? (
+              <PadStage split={split} className="flex-1 content-center" />
+            ) : (
+              <div className="flex flex-1 items-end justify-end gap-2">
+                {Array.from({ length: players }, (_, i) => (
+                  <span key={i} className="border-l-2 border-volt bg-black/55 px-3 py-1.5 font-mono text-[0.68rem] tracking-[0.22em] uppercase backdrop-blur">Driver {i + 1}</span>
+                ))}
+              </div>
+            )}
+            {/* HUD strip */}
+            <div className="flex flex-wrap items-end justify-between gap-6 border-t border-line bg-black/45 p-5 backdrop-blur">
+              <dl className="flex gap-8 sm:gap-12">
+                <Fact term="Players" value={String(players)} />
+                <Fact term={setupCount === 1 ? "Setup" : "Setups"} value={String(setupCount)} />
+                <Fact term="From" value={rate} small />
+              </dl>
+              <div className="flex flex-wrap items-center gap-5">
+                <button type="button" onClick={() => scrollTo("when")} className={cn("text-xs font-semibold tracking-[0.18em] text-muted-foreground uppercase hover:text-drop", focus)}>
+                  Skip to times
                 </button>
-                <span aria-live="polite" className="w-10 text-center font-heading text-3xl leading-none font-extrabold italic tabular-nums">{squad}</span>
-                <button type="button" aria-label="More players" disabled={squad >= couchMax} onClick={() => setSquad(squad + 1)} className={cn("grid size-9 place-items-center rounded-md border border-line disabled:opacity-35", focus)}>
-                  <Plus className="size-4" aria-hidden />
+                <button type="button" onClick={() => scrollTo("shelf")} className={cn("group relative isolate inline-flex h-12 items-center gap-2 px-7 text-sm font-bold tracking-[0.14em] text-paper uppercase", focus)}>
+                  <span aria-hidden className="absolute inset-0 -z-10 -skew-x-12 bg-drop transition-colors group-hover:bg-volt" />
+                  Choose your game <ArrowDown className="size-4" aria-hidden />
                 </button>
               </div>
             </div>
-          )}
-          {mode === "racing" && racingMax > 1 && (
-            <div className="mt-3 flex gap-2" role="group" aria-label="Drivers">
-              <button type="button" aria-pressed={drivers === 1} onClick={() => setDrivers(1)} className={chip(drivers === 1)}>Solo driver</button>
-              <button type="button" aria-pressed={drivers === 2} onClick={() => setDrivers(2)} className={chip(drivers === 2)}>Duo, taking turns</button>
-            </div>
-          )}
-
-          <dl className="mt-6 grid grid-cols-3 gap-4 border-t border-line pt-5">
-            <Fact term="Players" value={String(players)} />
-            <Fact term={setupCount === 1 ? "Setup" : "Setups"} value={String(setupCount)} />
-            <Fact term="From" value={rate} small />
-          </dl>
-
-          <div className="mt-6 flex flex-wrap items-center gap-4">
-            <button type="button" onClick={() => scrollTo("shelf")} className={cn("inline-flex h-12 items-center gap-2 rounded-md bg-drop px-6 text-sm font-semibold text-paper hover:bg-volt", focus)}>
-              Choose your game <ArrowDown className="size-4" aria-hidden />
-            </button>
-            <button type="button" onClick={() => scrollTo("when")} className={cn("border-b border-drop pb-0.5 text-sm font-semibold hover:border-volt hover:text-volt", focus)}>
-              Skip to times
-            </button>
           </div>
         </div>
-
-        <SetupScene kind={setup.kind} split={split} seats={seats} photo={photos[mode] ?? null} className="min-h-[20rem] lg:min-h-[34rem]" />
       </section>
 
       {/* 2 · the shelf */}
@@ -220,7 +245,7 @@ export function PlayFlow({ headline, area, setups, dates, durations, currency, g
                     )}
                   >
                     <span className="font-mono text-[0.65rem] tracking-[0.18em] uppercase opacity-70">{p.weekday}</span>
-                    <span className="font-heading text-3xl leading-none font-bold italic tabular-nums">{p.day}</span>
+                    <span className="font-heading text-3xl leading-none font-bold tabular-nums">{p.day}</span>
                     <span className="font-mono text-[0.65rem] tracking-[0.18em] uppercase opacity-70">{d.closed ? "Closed" : p.month}</span>
                   </button>
                 );
@@ -268,7 +293,7 @@ export function PlayFlow({ headline, area, setups, dates, durations, currency, g
             <p className="font-mono text-[0.65rem] tracking-[0.22em] text-paper/50 uppercase">Your session pass</p>
             <div>
               <p className="font-mono text-[0.65rem] tracking-[0.22em] text-paper/50 uppercase">Start</p>
-              <p key={time?.label ?? "none"} className={cn("font-heading text-7xl leading-none font-extrabold italic tabular-nums animate-in fade-in slide-in-from-bottom-1", time ? "tk-hi" : "text-paper/25")}>
+              <p key={time?.label ?? "none"} className={cn("font-heading text-7xl leading-none font-black tabular-nums animate-in fade-in slide-in-from-bottom-1", time ? "tk-hi" : "text-paper/25")}>
                 {time ? time.label : "--:--"}
               </p>
             </div>
@@ -322,7 +347,7 @@ function SectionHead({ n, title, note }: { n: string; title: string; note: strin
     <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] sm:items-end">
       <div>
         <p className="font-mono text-xs text-volt">{n}</p>
-        <h2 className="mt-2 font-heading text-5xl leading-[0.9] font-extrabold uppercase italic sm:text-7xl">{title}</h2>
+        <h2 className="mt-2 font-heading text-5xl leading-[0.9] font-black uppercase sm:text-7xl">{title}</h2>
       </div>
       <p className="text-sm leading-relaxed text-muted-foreground">{note}</p>
     </div>
@@ -333,7 +358,7 @@ function Fact({ term, value, small }: { term: string; value: string; small?: boo
   return (
     <div className="flex flex-col-reverse">
       <dt className={cn(label, "mt-1")}>{term}</dt>
-      <dd key={value} className={cn("font-heading leading-none font-extrabold italic tabular-nums animate-in fade-in", small ? "text-xl sm:text-2xl" : "text-4xl")}>{value}</dd>
+      <dd key={value} className={cn("font-heading leading-none font-black tabular-nums animate-in fade-in", small ? "text-lg sm:text-xl" : "text-4xl")}>{value}</dd>
     </div>
   );
 }

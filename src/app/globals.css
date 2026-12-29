@@ -148,129 +148,57 @@
  * the light page. Use `paper` for real white.
  */
 :root {
-  --font-display: var(--font-barlow);
-  --ink: oklch(0.955 0.006 85);
-  --surface: oklch(0.992 0.003 85);
-  --surface-2: oklch(0.925 0.008 85);
-  --line: oklch(0.17 0.006 280 / 14%);
-  --volt: oklch(0.47 0.23 295);
-  --volt-soft: oklch(0.9 0.05 300);
-  --signal: oklch(0.52 0.19 255);
-  --sky: oklch(0.9 0.04 250);
-  --coral: oklch(0.8 0.1 25);
-  --mint: oklch(0.9 0.07 160);
-  --sun: oklch(0.93 0.08 95);
-  --grape: oklch(0.3 0.12 295);
-  --drop: oklch(0.17 0.006 280);
-  --paper: oklch(0.992 0.003 85);
-  --success: oklch(0.5 0.14 158);
-  --warning: oklch(0.56 0.13 65);
+  --font-display: var(--font-titillium);
+  --ink: oklch(0.14 0.008 270);
+  --surface: oklch(0.19 0.01 270);
+  --surface-2: oklch(0.24 0.012 270);
+  --line: oklch(1 0 0 / 14%);
+  --volt: oklch(0.72 0.17 295);
+  --volt-soft: oklch(0.3 0.08 295);
+  --signal: oklch(0.74 0.13 250);
+  --sky: oklch(0.33 0.06 250);
+  --coral: oklch(0.36 0.1 25);
+  --mint: oklch(0.33 0.07 160);
+  --sun: oklch(0.37 0.07 95);
+  --grape: oklch(0.8 0.12 295);
+  --drop: oklch(0.97 0.003 270);
+  --paper: oklch(0.19 0.01 270);
+  --success: oklch(0.76 0.15 158);
+  --warning: oklch(0.8 0.14 75);
 
   --background: var(--ink);
   --foreground: var(--drop);
   --card: var(--surface);
   --card-foreground: var(--drop);
-  --popover: oklch(1 0 0);
+  --popover: oklch(0.19 0.01 270);
   --popover-foreground: var(--drop);
   --primary: var(--volt);
-  --primary-foreground: oklch(1 0 0);
+  --primary-foreground: oklch(0.14 0.008 270);
   --secondary: var(--surface-2);
   --secondary-foreground: var(--drop);
-  --muted: oklch(0.935 0.006 85);
-  --muted-foreground: oklch(0.47 0.01 280);
-  --accent: oklch(0.925 0.008 85);
+  --muted: oklch(0.22 0.01 270);
+  --muted-foreground: oklch(0.72 0.012 270);
+  --accent: oklch(0.26 0.012 270);
   --accent-foreground: var(--drop);
-  --destructive: oklch(0.55 0.21 25);
+  --destructive: oklch(0.68 0.2 25);
   --border: var(--line);
-  --input: oklch(0.17 0.006 280 / 26%);
+  --input: oklch(1 0 0 / 22%);
   --ring: var(--volt);
   --chart-1: var(--volt);
   --chart-2: var(--signal);
   --chart-3: var(--success);
   --chart-4: var(--warning);
   --chart-5: var(--destructive);
-  --radius: 0.5rem;
-  --sidebar: oklch(1 0 0);
+  --radius: 0.25rem;
+  --sidebar: oklch(0.17 0.01 270);
   --sidebar-foreground: var(--drop);
   --sidebar-primary: var(--volt);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.935 0.006 85);
+  --sidebar-primary-foreground: oklch(0.14 0.008 270);
+  --sidebar-accent: oklch(0.24 0.012 270);
   --sidebar-accent-foreground: var(--drop);
   --sidebar-border: var(--line);
   --sidebar-ring: var(--volt);
-  --tk-hi: oklch(0.82 0.12 300);
-}
-
-/*
- * Candidate themes, switched with data-theme on <html> by the theme picker.
- * Each one only re-points the tokens above (plus the heading font and corner
- * radius), so every page follows. "arcade" is the :root default.
- */
-[data-theme="pitlane"] {
-  /* Racing: warm white, racing red, asphalt black, flag yellow, sharp corners. */
-  --font-display: var(--font-barlow);
-  --ink: oklch(0.975 0.004 80);
-  --surface-2: oklch(0.945 0.006 80);
-  --line: oklch(0.19 0.01 260 / 16%);
-  --volt: oklch(0.53 0.22 27);
-  --volt-soft: oklch(0.9 0.06 25);
-  --signal: oklch(0.5 0.17 255);
-  --sky: oklch(0.87 0.035 250);
-  --coral: oklch(0.72 0.19 27);
-  --mint: oklch(0.87 0.15 150);
-  --sun: oklch(0.9 0.18 98);
-  --grape: oklch(0.22 0.01 260);
-  --drop: oklch(0.19 0.01 260);
-  --muted: oklch(0.94 0.005 80);
-  --muted-foreground: oklch(0.45 0.01 260);
-  --accent: oklch(0.92 0.02 30);
-  --input: oklch(0.19 0.01 260 / 30%);
-  --sidebar-accent: oklch(0.94 0.005 80);
-  --radius: 0.4rem;
-}
-[data-theme="console"] {
-  /* Console: cool white, cobalt blue, soft sky fills, cleaner corners. */
-  --font-display: var(--font-sora);
-  --ink: oklch(0.98 0.005 250);
-  --surface-2: oklch(0.95 0.012 250);
-  --line: oklch(0.2 0.03 262 / 14%);
-  --volt: oklch(0.47 0.22 264);
-  --volt-soft: oklch(0.9 0.05 260);
-  --signal: oklch(0.48 0.13 230);
-  --sky: oklch(0.86 0.09 235);
-  --coral: oklch(0.78 0.14 15);
-  --mint: oklch(0.88 0.12 165);
-  --sun: oklch(0.92 0.13 95);
-  --grape: oklch(0.27 0.09 264);
-  --drop: oklch(0.2 0.03 262);
-  --muted: oklch(0.95 0.008 250);
-  --muted-foreground: oklch(0.45 0.025 260);
-  --accent: oklch(0.93 0.025 255);
-  --input: oklch(0.2 0.03 262 / 28%);
-  --sidebar-accent: oklch(0.95 0.008 250);
-  --radius: 0.75rem;
-}
-[data-theme="turbo"] {
-  /* Turbo: warm cream, deep teal, orange and yellow fills, extra round. */
-  --font-display: var(--font-rubik);
-  --ink: oklch(0.975 0.016 85);
-  --surface-2: oklch(0.95 0.026 85);
-  --line: oklch(0.22 0.04 200 / 15%);
-  --volt: oklch(0.48 0.1 195);
-  --volt-soft: oklch(0.9 0.06 190);
-  --signal: oklch(0.5 0.17 255);
-  --sky: oklch(0.86 0.08 215);
-  --coral: oklch(0.76 0.17 45);
-  --mint: oklch(0.87 0.13 165);
-  --sun: oklch(0.9 0.16 90);
-  --grape: oklch(0.36 0.08 195);
-  --drop: oklch(0.22 0.04 200);
-  --muted: oklch(0.945 0.02 85);
-  --muted-foreground: oklch(0.45 0.03 200);
-  --accent: oklch(0.92 0.035 85);
-  --input: oklch(0.22 0.04 200 / 28%);
-  --sidebar-accent: oklch(0.945 0.02 85);
-  --radius: 1.2rem;
+  --tk-hi: oklch(0.5 0.24 295);
 }
 
 @layer base {
@@ -279,7 +207,7 @@
   }
   html {
     @apply font-sans;
-    color-scheme: light;
+    color-scheme: dark;
     scroll-behavior: smooth;
   }
   body {
@@ -290,7 +218,8 @@
   h3,
   h4 {
     font-family: var(--font-display), var(--font-geist-sans), sans-serif;
-    letter-spacing: 0;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
   }
   ::selection {
     background: color-mix(in oklch, var(--volt) 30%, transparent);
@@ -355,11 +284,11 @@
   }
   select.field-input {
     @apply appearance-none bg-[length:1rem] bg-[right_0.75rem_center] bg-no-repeat pr-9;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a3f66' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9c9d2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   }
   select.field-input option {
-    background: white;
-    color: black;
+    background: #1c1d22;
+    color: #f4f4f6;
   }
   textarea.field-input {
     @apply h-auto min-h-24 py-2.5;
@@ -438,21 +367,6 @@
  * that page only, whatever colour theme is set on <html>.
  */
 .tk {
-  --font-display: var(--font-barlow);
-  --ink: oklch(0.955 0.006 85);
-  --surface: oklch(0.985 0.004 85);
-  --surface-2: oklch(0.925 0.008 85);
-  --paper: oklch(0.992 0.003 85);
-  --drop: oklch(0.17 0.006 280);
-  --line: oklch(0.17 0.006 280 / 14%);
-  --volt: oklch(0.47 0.23 295);
-  --tk-hi: oklch(0.82 0.12 300);
-  --muted-foreground: oklch(0.47 0.01 280);
-  --foreground: var(--drop);
-  --background: var(--ink);
-  --border: var(--line);
-  --ring: var(--volt);
-  background: var(--ink);
   color: var(--drop);
 }
 .tk-hi {

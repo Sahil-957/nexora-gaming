@@ -1,15 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow_Condensed, Fredoka, Geist, Geist_Mono, Orbitron, Rubik, Sora } from "next/font/google";
+import { Titillium_Web, Fredoka, Geist, Geist_Mono, Orbitron, Rubik, Sora } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
-import { THEME_INIT_SCRIPT } from "@/lib/themes";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 // Rounded, friendly headings and a wide techno face (close to the logo lettering) for small labels.
 const display = Fredoka({ variable: "--font-fredoka", subsets: ["latin"] });
-// Heading faces for the other candidate themes (see globals.css and lib/themes.ts).
-const barlow = Barlow_Condensed({ variable: "--font-barlow", subsets: ["latin"], weight: ["600", "700", "800"], style: ["italic"] });
+const titillium = Titillium_Web({ variable: "--font-titillium", subsets: ["latin"], weight: ["400", "600", "700", "900"] });
 const sora = Sora({ variable: "--font-sora", subsets: ["latin"] });
 const rubik = Rubik({ variable: "--font-rubik", subsets: ["latin"] });
 const pixel = Orbitron({ variable: "--font-pixel-face", subsets: ["latin"] });
@@ -25,24 +23,19 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f2f0ec",
-  colorScheme: "light",
+  themeColor: "#0d0e12",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${display.variable} ${barlow.variable} ${sora.variable} ${rubik.variable} ${pixel.variable} h-full antialiased`}
-      // The inline script below may set data-theme before React hydrates.
-      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable} ${display.variable} ${titillium.variable} ${sora.variable} ${rubik.variable} ${pixel.variable} h-full antialiased`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-      </head>
       <body className="flex min-h-full flex-col">
         {children}
-        <Toaster theme="light" position="top-center" richColors />
+        <Toaster theme="dark" position="top-center" richColors />
       </body>
     </html>
   );
