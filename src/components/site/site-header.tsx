@@ -59,10 +59,10 @@ export function SiteHeader() {
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
               className={cn(
-                "rounded-xl border-2 px-4 py-1.5 font-heading text-[0.95rem] font-medium transition-all outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                "border-b px-1 py-1 mx-3 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                 isActive(item.href)
-                  ? "border-drop bg-volt text-paper shadow-[0_3px_0_0_var(--drop)]"
-                  : "border-transparent text-muted-foreground hover:-translate-y-0.5 hover:text-foreground",
+                  ? "border-drop text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
               )}
             >
               {item.label}
@@ -74,7 +74,7 @@ export function SiteHeader() {
           <Link
             href="/account"
             aria-label="Your account"
-            className="grid size-10 place-items-center rounded-xl border-2 border-white/15 bg-surface-2 text-foreground transition-transform outline-none hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="grid size-10 place-items-center rounded-md border border-line bg-paper text-foreground transition-colors outline-none hover:border-drop focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <User className="size-4" aria-hidden />
           </Link>
@@ -87,7 +87,7 @@ export function SiteHeader() {
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
-            className="grid size-10 place-items-center rounded-xl border-2 border-white/15 bg-surface-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:hidden"
+            className="grid size-10 place-items-center rounded-md border border-line bg-paper outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:hidden"
           >
             {open ? <X className="size-4" aria-hidden /> : <Menu className="size-4" aria-hidden />}
           </button>
